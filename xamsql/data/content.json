@@ -212,6 +212,17 @@
       ],
       "niveau": "Avancé",
       "ordre": 20
+    },
+    {
+      "id": "N21",
+      "nom": "JSON en SQL",
+      "description": "Construire, lire et filtrer des documents JSON en SQL : objets, tableaux, extraction de valeurs, dépliage d'un tableau en lignes. Les équivalents T-SQL (JSON_OBJECT, JSON_ARRAYAGG, JSON_VALUE, OPENJSON) sont donnés à chaque étape.",
+      "prerequis": [
+        "N06",
+        "N08"
+      ],
+      "niveau": "Avancé",
+      "ordre": 21
     }
   ],
   "exercises": [
@@ -7409,6 +7420,333 @@
         ]
       ],
       "piste_correction": "CREATE INDEX nom ON table(col1, col2) — l'ordre des colonnes doit suivre l'ordre d'utilisation : la colonne du filtre en premier, celle du tri ensuite (règle du préfixe gauche)."
+    },
+    {
+      "id": "E121",
+      "difficulte": 2,
+      "thematique": "JSON",
+      "titre": "Fiche client en JSON",
+      "enonce": "Pour les clients de **Thiès**, produis une seule colonne `fiche` contenant un objet JSON avec les clés `id`, `prenom` et `nom`. Trie par id.\n\nÉquivalent T-SQL : `JSON_OBJECT('id': id, 'prenom': prenom, 'nom': nom)`.",
+      "tables": [
+        "clients"
+      ],
+      "sql_attendu": "SELECT json_object('id', id, 'prenom', prenom, 'nom', nom) AS fiche FROM clients WHERE ville = 'Thiès' ORDER BY id;",
+      "colonnes": [
+        "fiche"
+      ],
+      "piste_correction": "json_object prend une liste alternée clé, valeur. En T-SQL, la clé et la valeur sont séparées par deux-points.",
+      "notion": "N21",
+      "niveau": "Easy",
+      "dataset": "boutique",
+      "ordre_impose": true,
+      "resultat_attendu": [
+        [
+          "{\"id\":36,\"prenom\":\"Astou\",\"nom\":\"Diallo\"}"
+        ],
+        [
+          "{\"id\":38,\"prenom\":\"Modou\",\"nom\":\"Cissé\"}"
+        ],
+        [
+          "{\"id\":41,\"prenom\":\"Fatou\",\"nom\":\"Sow\"}"
+        ],
+        [
+          "{\"id\":48,\"prenom\":\"Awa\",\"nom\":\"Diop\"}"
+        ],
+        [
+          "{\"id\":49,\"prenom\":\"Awa\",\"nom\":\"Kane\"}"
+        ],
+        [
+          "{\"id\":61,\"prenom\":\"Bineta\",\"nom\":\"Fall\"}"
+        ],
+        [
+          "{\"id\":81,\"prenom\":\"Rokhaya\",\"nom\":\"Ba\"}"
+        ],
+        [
+          "{\"id\":89,\"prenom\":\"Sokhna\",\"nom\":\"Cissé\"}"
+        ],
+        [
+          "{\"id\":92,\"prenom\":\"Abdoulaye\",\"nom\":\"Diop\"}"
+        ],
+        [
+          "{\"id\":98,\"prenom\":\"Mamadou\",\"nom\":\"Diallo\"}"
+        ],
+        [
+          "{\"id\":108,\"prenom\":\"Bineta\",\"nom\":\"Sy\"}"
+        ],
+        [
+          "{\"id\":117,\"prenom\":\"Awa\",\"nom\":\"Kane\"}"
+        ],
+        [
+          "{\"id\":119,\"prenom\":\"Assane\",\"nom\":\"Ba\"}"
+        ],
+        [
+          "{\"id\":124,\"prenom\":\"Babacar\",\"nom\":\"Ndiaye\"}"
+        ]
+      ]
+    },
+    {
+      "id": "E122",
+      "difficulte": 3,
+      "thematique": "JSON",
+      "titre": "Produits par catégorie en tableau JSON",
+      "enonce": "Pour chaque catégorie qui a des produits, affiche `categorie` (son nom) et `produits` : un tableau JSON des noms de ses produits, triés par ordre alphabétique dans le tableau. Trie le résultat par catégorie.\n\nÉquivalent T-SQL : `JSON_ARRAYAGG(p.nom ORDER BY p.nom)`.",
+      "tables": [
+        "categories",
+        "produits"
+      ],
+      "sql_attendu": "SELECT c.nom AS categorie, json_group_array(p.nom) AS produits FROM categories c JOIN (SELECT * FROM produits ORDER BY nom) p ON p.categorie_id = c.id GROUP BY c.id, c.nom ORDER BY c.nom;",
+      "colonnes": [
+        "categorie",
+        "produits"
+      ],
+      "piste_correction": "json_group_array agrège comme COUNT ou SUM, mais en tableau JSON. SQLite n'accepte pas ORDER BY dans l'agrégat : on trie les produits dans une sous-requête avant la jointure. T-SQL accepte JSON_ARRAYAGG(p.nom ORDER BY p.nom).",
+      "notion": "N21",
+      "niveau": "Medium",
+      "dataset": "boutique",
+      "ordre_impose": true,
+      "resultat_attendu": [
+        [
+          "Condiments",
+          "[\"Farine de blé 1kg\",\"Huile d'arachide 1L\",\"Lait en poudre 400g\",\"Thé vert 100g\"]"
+        ],
+        [
+          "Céréales & légumineuses",
+          "[\"Café soluble 200g\",\"Concentré de tomate 400g\",\"Riz brisé 5kg\",\"Sucre en poudre 1kg\"]"
+        ],
+        [
+          "Hygiène",
+          "[\"Dentifrice 100ml\",\"Gel douche 500ml\",\"Papier toilette x6\",\"Savon de Marseille\",\"Shampoing 400ml\"]"
+        ],
+        [
+          "Jus & sirops",
+          "[\"Café Touba moulu 250g\",\"Eau minérale 1.5L\",\"Soda cola 33cl\"]"
+        ],
+        [
+          "Maison",
+          "[\"Balai coco\",\"Natte de prière\",\"Seau 10L\",\"Set de verres à thé\",\"Théière en inox\"]"
+        ],
+        [
+          "Papeterie",
+          "[\"Cahier 200 pages\",\"Calculatrice scientifique\",\"Classeur A4\",\"Stylo bille (lot de 10)\"]"
+        ],
+        [
+          "Snacks",
+          "[\"Arachides grillées 200g\",\"Beignets sucrés (lot)\",\"Biscuits sablés\",\"Chips de plantain\"]"
+        ],
+        [
+          "Sodas",
+          "[\"Bissap 1L\",\"Gingembre pressé 1L\",\"Jus de bouye 33cl\"]"
+        ],
+        [
+          "Vêtements",
+          "[\"Boubou homme\",\"Casquette\",\"Foulard imprimé wax\",\"Sandales cuir\",\"T-shirt coton\"]"
+        ],
+        [
+          "Électronique",
+          "[\"Ampoule LED\",\"Batterie externe 10000mAh\",\"Chargeur USB-C\",\"Rallonge électrique 5m\",\"Écouteurs filaires\"]"
+        ]
+      ]
+    },
+    {
+      "id": "E123",
+      "difficulte": 2,
+      "thematique": "JSON",
+      "titre": "Lire la ville dans une réponse d'API",
+      "enonce": "La CTE `api` contient trois documents JSON reçus d'une API (une commande par document). Affiche le numéro de commande (`commande`) et la ville du client (`ville`), triés par numéro.\n\n```text\nWITH api(doc) AS (VALUES\n  ('{\"commande\": 101, \"client\": {\"nom\": \"Diop\", \"ville\": \"Dakar\"}, \"statut\": \"payee\", \"articles\": [{\"sku\": \"RIZ5\", \"qte\": 2}, {\"sku\": \"HUI1\", \"qte\": 1}]}'),\n  ('{\"commande\": 102, \"client\": {\"nom\": \"Fall\", \"ville\": \"Thiès\"}, \"statut\": \"annulee\", \"articles\": [{\"sku\": \"SUC1\", \"qte\": 3}]}'),\n  ('{\"commande\": 103, \"client\": {\"nom\": \"Sarr\", \"ville\": \"Dakar\"}, \"statut\": \"payee\", \"articles\": [{\"sku\": \"RIZ5\", \"qte\": 1}, {\"sku\": \"CAF2\", \"qte\": 4}, {\"sku\": \"THE1\", \"qte\": 2}]}')\n)\n```\n\nÉquivalent T-SQL : `JSON_VALUE(doc, '$.client.ville')`.",
+      "tables": [
+        "commandes"
+      ],
+      "sql_attendu": "WITH api(doc) AS (VALUES\n  ('{\"commande\": 101, \"client\": {\"nom\": \"Diop\", \"ville\": \"Dakar\"}, \"statut\": \"payee\", \"articles\": [{\"sku\": \"RIZ5\", \"qte\": 2}, {\"sku\": \"HUI1\", \"qte\": 1}]}'),\n  ('{\"commande\": 102, \"client\": {\"nom\": \"Fall\", \"ville\": \"Thiès\"}, \"statut\": \"annulee\", \"articles\": [{\"sku\": \"SUC1\", \"qte\": 3}]}'),\n  ('{\"commande\": 103, \"client\": {\"nom\": \"Sarr\", \"ville\": \"Dakar\"}, \"statut\": \"payee\", \"articles\": [{\"sku\": \"RIZ5\", \"qte\": 1}, {\"sku\": \"CAF2\", \"qte\": 4}, {\"sku\": \"THE1\", \"qte\": 2}]}')\n)\nSELECT json_extract(doc, '$.commande') AS commande, json_extract(doc, '$.client.ville') AS ville FROM api ORDER BY commande;",
+      "colonnes": [
+        "commande",
+        "ville"
+      ],
+      "piste_correction": "Le chemin $.client.ville descend dans l'objet client. doc ->> '$.client.ville' donne le même résultat.",
+      "notion": "N21",
+      "niveau": "Easy",
+      "dataset": "boutique",
+      "ordre_impose": true,
+      "resultat_attendu": [
+        [
+          101,
+          "Dakar"
+        ],
+        [
+          102,
+          "Thiès"
+        ],
+        [
+          103,
+          "Dakar"
+        ]
+      ]
+    },
+    {
+      "id": "E124",
+      "difficulte": 3,
+      "thematique": "JSON",
+      "titre": "Déplier les articles en lignes",
+      "enonce": "Avec la même CTE `api`, produis une ligne par article : `commande`, `sku`, `qte`. Trie par commande puis par sku.\n\n```text\nWITH api(doc) AS (VALUES\n  ('{\"commande\": 101, \"client\": {\"nom\": \"Diop\", \"ville\": \"Dakar\"}, \"statut\": \"payee\", \"articles\": [{\"sku\": \"RIZ5\", \"qte\": 2}, {\"sku\": \"HUI1\", \"qte\": 1}]}'),\n  ('{\"commande\": 102, \"client\": {\"nom\": \"Fall\", \"ville\": \"Thiès\"}, \"statut\": \"annulee\", \"articles\": [{\"sku\": \"SUC1\", \"qte\": 3}]}'),\n  ('{\"commande\": 103, \"client\": {\"nom\": \"Sarr\", \"ville\": \"Dakar\"}, \"statut\": \"payee\", \"articles\": [{\"sku\": \"RIZ5\", \"qte\": 1}, {\"sku\": \"CAF2\", \"qte\": 4}, {\"sku\": \"THE1\", \"qte\": 2}]}')\n)\n```\n\nÉquivalent T-SQL : `CROSS APPLY OPENJSON(doc, '$.articles') WITH (sku NVARCHAR(10) '$.sku', qte INT '$.qte')`.",
+      "tables": [
+        "commandes"
+      ],
+      "sql_attendu": "WITH api(doc) AS (VALUES\n  ('{\"commande\": 101, \"client\": {\"nom\": \"Diop\", \"ville\": \"Dakar\"}, \"statut\": \"payee\", \"articles\": [{\"sku\": \"RIZ5\", \"qte\": 2}, {\"sku\": \"HUI1\", \"qte\": 1}]}'),\n  ('{\"commande\": 102, \"client\": {\"nom\": \"Fall\", \"ville\": \"Thiès\"}, \"statut\": \"annulee\", \"articles\": [{\"sku\": \"SUC1\", \"qte\": 3}]}'),\n  ('{\"commande\": 103, \"client\": {\"nom\": \"Sarr\", \"ville\": \"Dakar\"}, \"statut\": \"payee\", \"articles\": [{\"sku\": \"RIZ5\", \"qte\": 1}, {\"sku\": \"CAF2\", \"qte\": 4}, {\"sku\": \"THE1\", \"qte\": 2}]}')\n)\nSELECT json_extract(api.doc, '$.commande') AS commande, json_extract(a.value, '$.sku') AS sku, json_extract(a.value, '$.qte') AS qte FROM api, json_each(api.doc, '$.articles') AS a ORDER BY commande, sku;",
+      "colonnes": [
+        "commande",
+        "sku",
+        "qte"
+      ],
+      "piste_correction": "json_each(doc, '$.articles') renvoie une ligne par élément du tableau, l'élément dans la colonne value. C'est le rôle de OPENJSON en T-SQL.",
+      "notion": "N21",
+      "niveau": "Medium",
+      "dataset": "boutique",
+      "ordre_impose": true,
+      "resultat_attendu": [
+        [
+          101,
+          "HUI1",
+          1
+        ],
+        [
+          101,
+          "RIZ5",
+          2
+        ],
+        [
+          102,
+          "SUC1",
+          3
+        ],
+        [
+          103,
+          "CAF2",
+          4
+        ],
+        [
+          103,
+          "RIZ5",
+          1
+        ],
+        [
+          103,
+          "THE1",
+          2
+        ]
+      ]
+    },
+    {
+      "id": "E125",
+      "difficulte": 3,
+      "thematique": "JSON",
+      "titre": "Quantité commandée par article payé",
+      "enonce": "Toujours avec la CTE `api` : pour les commandes au statut `payee` seulement, affiche `sku` et `total_qte`, la quantité totale par article, triés par sku.\n\n```text\nWITH api(doc) AS (VALUES\n  ('{\"commande\": 101, \"client\": {\"nom\": \"Diop\", \"ville\": \"Dakar\"}, \"statut\": \"payee\", \"articles\": [{\"sku\": \"RIZ5\", \"qte\": 2}, {\"sku\": \"HUI1\", \"qte\": 1}]}'),\n  ('{\"commande\": 102, \"client\": {\"nom\": \"Fall\", \"ville\": \"Thiès\"}, \"statut\": \"annulee\", \"articles\": [{\"sku\": \"SUC1\", \"qte\": 3}]}'),\n  ('{\"commande\": 103, \"client\": {\"nom\": \"Sarr\", \"ville\": \"Dakar\"}, \"statut\": \"payee\", \"articles\": [{\"sku\": \"RIZ5\", \"qte\": 1}, {\"sku\": \"CAF2\", \"qte\": 4}, {\"sku\": \"THE1\", \"qte\": 2}]}')\n)\n```",
+      "tables": [
+        "commandes"
+      ],
+      "sql_attendu": "WITH api(doc) AS (VALUES\n  ('{\"commande\": 101, \"client\": {\"nom\": \"Diop\", \"ville\": \"Dakar\"}, \"statut\": \"payee\", \"articles\": [{\"sku\": \"RIZ5\", \"qte\": 2}, {\"sku\": \"HUI1\", \"qte\": 1}]}'),\n  ('{\"commande\": 102, \"client\": {\"nom\": \"Fall\", \"ville\": \"Thiès\"}, \"statut\": \"annulee\", \"articles\": [{\"sku\": \"SUC1\", \"qte\": 3}]}'),\n  ('{\"commande\": 103, \"client\": {\"nom\": \"Sarr\", \"ville\": \"Dakar\"}, \"statut\": \"payee\", \"articles\": [{\"sku\": \"RIZ5\", \"qte\": 1}, {\"sku\": \"CAF2\", \"qte\": 4}, {\"sku\": \"THE1\", \"qte\": 2}]}')\n)\nSELECT json_extract(a.value, '$.sku') AS sku, SUM(json_extract(a.value, '$.qte')) AS total_qte FROM api, json_each(api.doc, '$.articles') AS a WHERE json_extract(api.doc, '$.statut') = 'payee' GROUP BY sku ORDER BY sku;",
+      "colonnes": [
+        "sku",
+        "total_qte"
+      ],
+      "piste_correction": "Filtrer sur une propriété du document (WHERE json_extract(doc, '$.statut') = 'payee'), déplier, puis agréger comme sur une table normale.",
+      "notion": "N21",
+      "niveau": "Medium",
+      "dataset": "boutique",
+      "ordre_impose": true,
+      "resultat_attendu": [
+        [
+          "CAF2",
+          4
+        ],
+        [
+          "HUI1",
+          1
+        ],
+        [
+          "RIZ5",
+          3
+        ],
+        [
+          "THE1",
+          2
+        ]
+      ]
+    },
+    {
+      "id": "E126",
+      "difficulte": 4,
+      "thematique": "JSON",
+      "titre": "Contexte JSON d'une commande pour un modèle de langage",
+      "enonce": "Prépare le contexte de la commande **n° 1** pour un modèle de langage : une seule colonne `contexte` contenant un objet JSON avec `commande` (l'id), `statut`, et `articles` : un tableau d'objets `{\"produit\": nom du produit, \"quantite\": quantité}` dans l'ordre des lignes de commande (id croissant).\n\nC'est l'étape « convertir des données structurées en JSON » d'un scénario RAG.",
+      "tables": [
+        "commandes",
+        "lignes_commande",
+        "produits"
+      ],
+      "sql_attendu": "SELECT json_object('commande', c.id, 'statut', c.statut, 'articles', json_group_array(json_object('produit', p.nom, 'quantite', l.quantite))) AS contexte FROM commandes c JOIN (SELECT * FROM lignes_commande ORDER BY id) l ON l.commande_id = c.id JOIN produits p ON p.id = l.produit_id WHERE c.id = 1 GROUP BY c.id, c.statut;",
+      "colonnes": [
+        "contexte"
+      ],
+      "piste_correction": "Un json_object par ligne, agrégé par json_group_array, puis enveloppé dans l'objet de la commande. En T-SQL : JSON_OBJECT('commande': c.id, 'articles': JSON_ARRAYAGG(JSON_OBJECT('produit': p.nom, 'quantite': l.quantite))).",
+      "notion": "N21",
+      "niveau": "Medium",
+      "dataset": "boutique",
+      "ordre_impose": true,
+      "resultat_attendu": [
+        [
+          "{\"commande\":1,\"statut\":\"payee\",\"articles\":[{\"produit\":\"Arachides grillées 200g\",\"quantite\":5},{\"produit\":\"Jus de bouye 33cl\",\"quantite\":3}]}"
+        ]
+      ]
+    },
+    {
+      "id": "E127",
+      "difficulte": 2,
+      "thematique": "JSON",
+      "titre": "Documents JSON valides",
+      "enonce": "Une file de messages contient des textes, pas tous en JSON valide. Compte les messages valides (`nb_valides`) et invalides (`nb_invalides`).\n\n```text\nWITH file(msg) AS (VALUES ('{\"id\": 1}'), ('{id: 2}'), ('[1, 2, 3]'), ('commande 4'), ('{\"id\": 5, \"tags\": []}'))\n```\n\nÉquivalent T-SQL : `ISJSON(msg)`.",
+      "tables": [
+        "commandes"
+      ],
+      "sql_attendu": "WITH file(msg) AS (VALUES ('{\"id\": 1}'), ('{id: 2}'), ('[1, 2, 3]'), ('commande 4'), ('{\"id\": 5, \"tags\": []}'))\nSELECT SUM(json_valid(msg)) AS nb_valides, SUM(1 - json_valid(msg)) AS nb_invalides FROM file;",
+      "colonnes": [
+        "nb_valides",
+        "nb_invalides"
+      ],
+      "piste_correction": "json_valid renvoie 1 ou 0. Les clés JSON doivent être entre guillemets doubles : {id: 2} n'est pas du JSON valide.",
+      "notion": "N21",
+      "niveau": "Easy",
+      "dataset": "boutique",
+      "ordre_impose": false,
+      "resultat_attendu": [
+        [
+          3,
+          2
+        ]
+      ]
+    },
+    {
+      "id": "E128",
+      "difficulte": 3,
+      "thematique": "JSON",
+      "titre": "Paiements d'un client en objet clé-valeur",
+      "enonce": "Pour la commande **n° 1**, produis une colonne `paiements` : un objet JSON dont chaque clé est la date de paiement et chaque valeur le montant.\n\nÉquivalent T-SQL : `JSON_OBJECTAGG(date_paiement: montant)`.",
+      "tables": [
+        "paiements"
+      ],
+      "sql_attendu": "SELECT json_group_object(date_paiement, montant) AS paiements FROM paiements WHERE commande_id = 1;",
+      "colonnes": [
+        "paiements"
+      ],
+      "piste_correction": "json_group_object(cle, valeur) agrège les lignes en un objet. En T-SQL, JSON_OBJECTAGG(cle: valeur).",
+      "notion": "N21",
+      "niveau": "Medium",
+      "dataset": "boutique",
+      "ordre_impose": false,
+      "resultat_attendu": [
+        [
+          "{\"2026-07-17\":55540}"
+        ]
+      ]
     }
   ],
   "assessment": [
@@ -8547,6 +8885,84 @@
         ]
       ],
       "piste_correction": "CREATE INDEX nom_index ON table(colonne)."
+    },
+    {
+      "id": "A27",
+      "notion": "N21",
+      "difficulte": 3,
+      "niveau": "Medium",
+      "titre": "Exporter les clients de Thiès en JSON",
+      "enonce": "Une application mobile attend un objet JSON par client. Pour chaque client de Thiès, renvoie son id et une colonne fiche contenant l'objet JSON avec les clés nom et ville (dans cet ordre). Trie par id.",
+      "tables": [
+        "clients"
+      ],
+      "dataset": "boutique",
+      "type": "query",
+      "sql_attendu": "SELECT id, json_object('nom', nom, 'ville', ville) AS fiche FROM clients WHERE ville = 'Thiès' ORDER BY id;",
+      "colonnes": [
+        "id",
+        "fiche"
+      ],
+      "ordre_impose": true,
+      "resultat_attendu": [
+        [
+          36,
+          "{\"nom\":\"Diallo\",\"ville\":\"Thiès\"}"
+        ],
+        [
+          38,
+          "{\"nom\":\"Cissé\",\"ville\":\"Thiès\"}"
+        ],
+        [
+          41,
+          "{\"nom\":\"Sow\",\"ville\":\"Thiès\"}"
+        ],
+        [
+          48,
+          "{\"nom\":\"Diop\",\"ville\":\"Thiès\"}"
+        ],
+        [
+          49,
+          "{\"nom\":\"Kane\",\"ville\":\"Thiès\"}"
+        ],
+        [
+          61,
+          "{\"nom\":\"Fall\",\"ville\":\"Thiès\"}"
+        ],
+        [
+          81,
+          "{\"nom\":\"Ba\",\"ville\":\"Thiès\"}"
+        ],
+        [
+          89,
+          "{\"nom\":\"Cissé\",\"ville\":\"Thiès\"}"
+        ],
+        [
+          92,
+          "{\"nom\":\"Diop\",\"ville\":\"Thiès\"}"
+        ],
+        [
+          98,
+          "{\"nom\":\"Diallo\",\"ville\":\"Thiès\"}"
+        ],
+        [
+          108,
+          "{\"nom\":\"Sy\",\"ville\":\"Thiès\"}"
+        ],
+        [
+          117,
+          "{\"nom\":\"Kane\",\"ville\":\"Thiès\"}"
+        ],
+        [
+          119,
+          "{\"nom\":\"Ba\",\"ville\":\"Thiès\"}"
+        ],
+        [
+          124,
+          "{\"nom\":\"Ndiaye\",\"ville\":\"Thiès\"}"
+        ]
+      ],
+      "piste_correction": "json_object('cle1', valeur1, 'cle2', valeur2) construit un objet JSON ; filtre avec WHERE ville = 'Thiès'."
     }
   ],
   "lecons": [
@@ -9314,6 +9730,57 @@
         {
           "id": "E120",
           "titre": "Index composite pour l'historique d'un client"
+        }
+      ]
+    },
+    {
+      "id": "LEC-N21",
+      "notion": "N21",
+      "titre": "JSON en SQL : construire et lire des documents",
+      "niveau": "Avancé",
+      "slug": "json-en-sql",
+      "description": "Produire du JSON depuis des tables (pour une API ou un modèle de langage), et lire un JSON reçu : extraire une valeur, déplier un tableau en lignes, filtrer.",
+      "duree_min": 30,
+      "prerequis": [
+        "LEC-N06",
+        "LEC-N08"
+      ],
+      "contexte": "Les applications échangent du JSON : une API envoie des commandes imbriquées, un modèle de langage attend un contexte structuré. Une base moderne sait faire les deux sens directement en SQL : fabriquer du JSON à partir de lignes, et transformer un JSON en lignes. C'est un objectif à part entière de l'examen DP-800 (JSON_OBJECT, JSON_ARRAYAGG, OPENJSON, JSON_VALUE…).",
+      "explication": "XamSQL exécute du SQLite : les fonctions ont d'autres noms qu'en T-SQL, mais la logique est la même.\n\n| Besoin | SQLite (exécutable ici) | T-SQL (SQL Server, Azure SQL, Fabric) |\n|---|---|---|\n| Construire un objet | `json_object('id', id, 'nom', nom)` | `JSON_OBJECT('id': id, 'nom': nom)` |\n| Construire un tableau | `json_array(a, b)` | `JSON_ARRAY(a, b)` |\n| Agréger des lignes en tableau | `json_group_array(x)` | `JSON_ARRAYAGG(x)` |\n| Agréger en objet clé → valeur | `json_group_object(k, v)` | `JSON_OBJECTAGG(k: v)` |\n| Lire une valeur scalaire | `json_extract(doc, '$.a.b')` ou `doc ->> '$.a.b'` | `JSON_VALUE(doc, '$.a.b')` |\n| Lire un objet ou un tableau | `doc -> '$.a'` | `JSON_QUERY(doc, '$.a')` |\n| Déplier un tableau en lignes | `json_each(doc, '$.articles')` | `OPENJSON(doc, '$.articles') WITH (...)` |\n| Tester la validité | `json_valid(doc)` | `ISJSON(doc)` |\n\nEn T-SQL, attention au séparateur : `JSON_OBJECT` utilise **deux-points** entre clé et valeur (`'id': id`), SQLite une virgule.\n\nPour lire un JSON reçu, on le place souvent dans une CTE puis on extrait les champs :\n```text\nWITH api(doc) AS (VALUES ('{\"commande\": 101, \"client\": {\"ville\": \"Dakar\"}, \"articles\": [{\"sku\": \"RIZ5\", \"qte\": 2}, {\"sku\": \"HUI1\", \"qte\": 1}]}'))\nSELECT json_extract(doc, '$.client.ville') AS ville FROM api;\n```\nPour déplier un tableau, `json_each` produit une ligne par élément, avec la colonne `value` :\n```text\nWITH api(doc) AS (VALUES ('{\"commande\": 101, \"client\": {\"ville\": \"Dakar\"}, \"articles\": [{\"sku\": \"RIZ5\", \"qte\": 2}, {\"sku\": \"HUI1\", \"qte\": 1}]}'))\nSELECT json_extract(a.value, '$.sku') AS sku, json_extract(a.value, '$.qte') AS qte\nFROM api, json_each(api.doc, '$.articles') AS a;\n```\nL'équivalent T-SQL :\n```tsql\nSELECT a.sku, a.qte\nFROM api\nCROSS APPLY OPENJSON(api.doc, '$.articles') WITH (sku NVARCHAR(10) '$.sku', qte INT '$.qte') AS a;\n```\n\nPièges à connaître :\n- `json_extract` sur un objet renvoie du texte JSON, sur une valeur simple renvoie la valeur : en T-SQL c'est la différence entre `JSON_QUERY` (objet/tableau) et `JSON_VALUE` (scalaire, NULL sinon).\n- Un JSON construit par concaténation de chaînes casse au premier guillemet dans une donnée : utilise toujours les fonctions JSON, elles échappent les caractères spéciaux.",
+      "exemple_guide": "Objectif : préparer pour un modèle de langage le contexte d'une commande, en un seul document JSON.\n\n1. Un objet par ligne de commande : `json_object('produit', p.nom, 'quantite', l.quantite)`\n2. Toutes les lignes d'une commande dans un tableau : `json_group_array(...)` avec `GROUP BY l.commande_id`\n3. L'objet final avec l'en-tête :\n```text\nSELECT json_object('commande', c.id, 'date', c.date_commande,\n                   'articles', json_group_array(json_object('produit', p.nom, 'quantite', l.quantite)))\nFROM commandes c\nJOIN lignes_commande l ON l.commande_id = c.id\nJOIN produits p ON p.id = l.produit_id\nWHERE c.id = 1\nGROUP BY c.id;\n```\nEn T-SQL, le même document s'écrit avec `JSON_OBJECT('commande': c.id, …, 'articles': JSON_ARRAYAGG(JSON_OBJECT('produit': p.nom, 'quantite': l.quantite)))` : c'est exactement la préparation d'un prompt RAG avant `sp_invoke_external_rest_endpoint`.",
+      "mini_bilan": "Construire : json_object / json_array / json_group_array (T-SQL : JSON_OBJECT, JSON_ARRAY, JSON_ARRAYAGG). Lire : json_extract ou ->> (JSON_VALUE), -> (JSON_QUERY). Déplier un tableau : json_each (OPENJSON … WITH). Valider : json_valid (ISJSON). Jamais de JSON fabriqué par concaténation.",
+      "exercices": [
+        {
+          "id": "E121",
+          "titre": "Fiche client en JSON"
+        },
+        {
+          "id": "E122",
+          "titre": "Produits par catégorie en tableau JSON"
+        },
+        {
+          "id": "E123",
+          "titre": "Lire la ville dans une réponse d'API"
+        },
+        {
+          "id": "E124",
+          "titre": "Déplier les articles en lignes"
+        },
+        {
+          "id": "E125",
+          "titre": "Quantité commandée par article payé"
+        },
+        {
+          "id": "E126",
+          "titre": "Contexte JSON d'une commande pour un modèle de langage"
+        },
+        {
+          "id": "E127",
+          "titre": "Documents JSON valides"
+        },
+        {
+          "id": "E128",
+          "titre": "Paiements d'un client en objet clé-valeur"
         }
       ]
     }
