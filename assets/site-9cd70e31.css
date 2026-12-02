@@ -104,7 +104,7 @@ main > section.hero { border-top: 0; }
 .chip { font: inherit; font-size: 0.875rem; line-height: 1.3; text-align: left; padding: 5px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); cursor: pointer; }
 .chip:hover { border-color: var(--ink-2); }
 .chip[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: var(--paper); }
-.learning { margin-top: 18px; font-size: 0.875rem; color: var(--muted); font-style: italic; }
+.learning { margin-top: 18px; font-size: 0.875rem; color: var(--muted); }
 .filter-status { margin-top: 18px; padding: 10px 12px; border-left: 3px solid var(--gold); background: var(--surface); font-size: 0.9375rem; }
 .filter-status[hidden] { display: none; }
 .clear { font: inherit; font-size: 0.875rem; color: var(--ink); background: none; border: 0; padding: 0; margin-left: 4px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

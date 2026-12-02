@@ -26,7 +26,13 @@
     }
     if (!status) return;
     status.hidden = !skill;
-    if (skill) status.querySelector("span").textContent = msg(n, p, labels[skill] || skill);
+    if (skill)
+      status.querySelector("span").textContent =
+        n + p
+          ? msg(n, p, labels[skill] || skill)
+          : lang === "fr"
+            ? `${labels[skill] || skill} : pratiqué dans des projets personnels.`
+            : `${labels[skill] || skill}: used in personal projects.`;
     if (skill && matchMedia("(max-width: 900px)").matches) {
       const first = document.querySelector(".exp.is-hit");
       if (first) first.scrollIntoView({ block: "start" });
