@@ -1,9 +1,10 @@
 /* Portfolio de Meissa Ndione Samba : page CV, claire par défaut, sombre selon le système. */
-@font-face { font-family: "Plex"; src: url("/assets/fonts/plex-sans-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "Plex"; src: url("/assets/fonts/plex-sans-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
-@font-face { font-family: "Plex"; src: url("/assets/fonts/plex-sans-500-normal.woff2") format("woff2"); font-weight: 500; font-display: swap; }
-@font-face { font-family: "Plex"; src: url("/assets/fonts/plex-sans-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
-@font-face { font-family: "Plex"; src: url("/assets/fonts/plex-sans-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Grotesk"; src: url("/assets/fonts/grotesk-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Grotesk"; src: url("/assets/fonts/grotesk-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Grotesk"; src: url("/assets/fonts/grotesk-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Serif"; src: url("/assets/fonts/serif-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Serif"; src: url("/assets/fonts/serif-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Serif"; src: url("/assets/fonts/serif-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
 
 :root {
   --paper: #f3f5f8;
@@ -18,7 +19,8 @@
   --hit: #fbf4dc;
   --focus: #1f6feb;
   --wrap: 1120px;
-  --font: "Plex", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font: "Serif", Georgia, "Times New Roman", serif;
+  --sans: "Grotesk", "Helvetica Neue", Arial, sans-serif;
   color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark) {
@@ -40,7 +42,7 @@
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 16px; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 400 16.5px/1.6 var(--font); font-feature-settings: "tnum" 0; -webkit-font-smoothing: antialiased; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.6 var(--font); -webkit-font-smoothing: antialiased; }
 a { color: inherit; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
 h1, h2, h3 { margin: 0; color: var(--navy); }
@@ -194,3 +196,11 @@ main > section:first-child { border-top: 0; }
   .bar, .skills-help, .filter-status, .hero-actions, .contact .hero-actions, .skip { display: none; }
   body { background: #fff; }
 }
+
+/* Typographie : Schibsted Grotesk pour les titres, chiffres et éléments d'interface ; Source Serif 4 pour le texte courant. */
+h1, h2, h3, .bar, .mono, .lang, .btn, .link, .hero-title, .hero-facts, .skills, .chip, .clear, .kpi-val, .kpi-lib,
+.exp-dates, .exp-org, .exp-tools, .exp-impact strong, .proj-name, .proj-tech, .cert-name, .filter-status, .foot { font-family: var(--sans); }
+.hero h1 { font-weight: 700; letter-spacing: -0.03em; }
+.kpi-val { font-variant-numeric: tabular-nums lining-nums; }
+.hero-scope, .hero-side p, .profil p { font-family: var(--font); }
+.band-alps { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: clamp(70px, 13vw, 160px); pointer-events: none; }
